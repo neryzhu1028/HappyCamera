@@ -1,0 +1,16 @@
+#!/bin/bash
+set -eu
+if [ "$#" -lt 1 ]; then
+    echo '请提供一张示范照片的路径。' >&2
+    exit 1
+fi
+case "$1" in
+    /*) source=$1 ;;
+    *) source=$PWD/$1 ;;
+esac
+shift
+cd "$(dirname "$0")/.."
+work="$(mktemp -d -t qushi-prepare)"
+trap 'rm -f "$work/prepare-pose"; rmdir "$work"' EXIT
+xcrun swiftc Qushi/Pose.swift Scripts/PreparePose.swift -o "$work/prepare-pose"
+"$work/prepare-pose" "$source" "$@"
