@@ -13,14 +13,26 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Verify 1000-pose catalog integrity
-        run: python3 Scripts/CheckCatalog.py --expected 1000
+      - name: Set up Python & Pillow
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
 
-      - name: Set up JDK 17
+      - name: Verify 1000-pose catalog & Android asset sync
+        run: |
+          python -m pip install --quiet pillow
+          python Scripts/CheckCatalog.py --expected 1000
+          python 安卓/scripts/sync_poses.py
+          python 安卓/scripts/sync_poses.py --verify
+
+      - name: Set up JDK 17 & Android SDK
         uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: 17
+
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v3
 
       - name: Run Android JVM unit tests
         working-directory: 安卓
